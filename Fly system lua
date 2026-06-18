@@ -1,0 +1,40 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local event = ReplicatedStorage:WaitForChild("FlyEvent")
+
+local flying = false
+local boostPower = 220
+
+-- MOBILE UI
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(0,120,0,50)
+flyButton.Position = UDim2.new(1,-140,1,-160)
+flyButton.Text = "FLY"
+flyButton.Parent = gui
+
+local boostButton = Instance.new("TextButton")
+boostButton.Size = UDim2.new(0,120,0,50)
+boostButton.Position = UDim2.new(1,-140,1,-100)
+boostButton.Text = "BOOST"
+boostButton.Parent = gui
+
+-- Toggle fly
+flyButton.MouseButton1Click:Connect(function()
+	flying = not flying
+	flyButton.Text = flying and "STOP" or "FLY"
+	event:FireServer(flying)
+end)
+
+-- BOOST (mobile tap spam allowed, no cooldown)
+boostButton.MouseButton1Down:Connect(function()
+	if flying then
+		event:FireServer("BOOST", boostPower)
+	end
+end)
